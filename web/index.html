@@ -58,6 +58,14 @@
   .zoomrow input[type=range]{width:130px;accent-color:var(--accent);cursor:pointer}
   .zoomrow .zval{color:var(--ink);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 
+  .presetrow{flex-basis:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+             border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font-size:14px}
+  .presetrow input[type=text]{flex:1;min-width:160px;max-width:360px;border:1px solid var(--line);
+             border-radius:8px;background:var(--panel);color:var(--ink);padding:7px 12px;font:inherit}
+  .presetrow input[type=checkbox]{accent-color:var(--accent)}
+  .presetrow input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .presetrow small{flex-basis:100%;font-size:12px}
+
   /* loading overlay: shown while a photo is decoded / card rendered */
   #loading{position:fixed;inset:0;display:flex;flex-direction:column;gap:16px;
            align-items:center;justify-content:center;z-index:60;
@@ -124,6 +132,13 @@
     <span class="spacer"></span>
     <button class="btn ghost" id="repick">换一张照片</button>
     <button class="btn" id="save">保存卡片</button>
+    <div class="presetrow">
+      <label for="presetName">拍摄预设</label>
+      <input id="presetName" type="text" maxlength="80" placeholder="自动读取，也可手动补填"
+             aria-describedby="presetStatus" autocomplete="off">
+      <label><input id="presetShow" type="checkbox" checked> 显示在卡片底部</label>
+      <small id="presetStatus" role="status">未读取到拍摄预设，可手动补填；留空不显示。</small>
+    </div>
   </section>
 
   <footer>
@@ -145,6 +160,7 @@
   <div class="spin"></div><span>处理照片中…</span>
 </div>
 <script src="vendor/exifr.full.min.js"></script>
+<script src="picture-control.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

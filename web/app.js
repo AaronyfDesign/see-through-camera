@@ -3,8 +3,8 @@
  * Pipeline parity with the Python version:
  *   EXIF -> orientation normalize -> cover+blur+darken bg -> layer sandwich
  *   (photo middle layer, body top layer with a transparent window punched
- *   at the screen quad; portrait: rotate visual-CCW, quad remap) -> two
- *   centered text lines -> JPEG.
+ *   at the screen quad; portrait: rotate visual-CCW, quad remap) -> caption
+ *   lines and optional shooting preset -> JPEG.
  *
  * Mobile compatibility:
  *   - decode via <img> + object URL (createImageBitmap+options is missing on
@@ -32,6 +32,7 @@ const BG_RADIAL_HSCALE = 2.2;   // radial mode: extra horizontal softening
 const BG_DARKEN = 0.72;
 const SCREEN_BRIGHTEN = 1.06;
 const LINE1_SIZE = 34, LINE2_SIZE = 30, GAP_LINE = 52;
+const PRESET_SIZE = 24, PRESET_GAP = 40;
 const FONT_SANS = '-apple-system,"PingFang SC","Helvetica Neue",Helvetica,Arial,sans-serif';
 const FONT_MONO = '"SF Mono",Menlo,Consolas,"Courier New",monospace';
 
@@ -108,13 +109,16 @@ const els = {
   bodySel: $('bodySel'), cwSeg: $('cwSeg'), bgSeg: $('bgSeg'),
   zoom: $('zoom'), zoomVal: $('zoomVal'), zoomRow: document.querySelector('.zoomrow'),
   repick: $('repick'), save: $('save'),
+  presetName: $('presetName'), presetShow: $('presetShow'), presetStatus: $('presetStatus'),
   loading: $('loading'),
   uploadSuccess: $('uploadSuccess'), uploadSuccessFile: $('uploadSuccessFile'),
 };
 let state = {
   file: null,        // picked File
   img: null,         // HTMLImageElement, orientation-normalized by the browser
-  params: null,      // partial: any of model/lens/focal/expo/fnum/iso
+  params: null,      // partial: model/lens/focal/expo/fnum/iso/pictureControl
+  presetName: '',
+  showPreset: true,
   bodyKey: 'lego',   // user-selected body (default: toy camera)
   colorway: 'silver',// silver | black; only used by bodies with colorways
   bgMode: 'soft',    // soft | radial | solid (background treatment)
@@ -127,7 +131,8 @@ async function readParams(file) {
   let tags = null;
   try {
     tags = await exifr.parse(file, {
-      pick: ['Model', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO', 'LensModel'],
+      pick: ['Model', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO', 'LensModel', 'MakerNote'],
+      makerNote: true,
     });
   } catch { /* unreadable EXIF -> all fields empty */ }
   return {
@@ -137,6 +142,7 @@ async function readParams(file) {
     fnum: tags && isFinite(Number(tags.FNumber)) ? Number(tags.FNumber) : NaN,
     expo: tags && isFinite(Number(tags.ExposureTime)) ? Number(tags.ExposureTime) : NaN,
     iso: tags && Number(tags.ISO) > 0 ? Number(tags.ISO) : NaN,
+    pictureControl: PictureControl.readNikonPictureControl(tags?.makerNote).name,
   };
 }
 
@@ -301,7 +307,9 @@ async function render() {
     dctx.drawImage(bb, 0, 0);
   }
   const topMargin = Math.round(ch * BODY_TOP_FRAC);
-  const textZone = 56 + GAP_LINE + LINE2_SIZE + 30;
+  const preset = state.showPreset ? PictureControl.normalizeName(state.presetName) : '';
+  const presetSpace = preset ? PRESET_GAP : 0;
+  const textZone = 56 + GAP_LINE + LINE2_SIZE + 30 + presetSpace;
   const sBody = Math.min(cw * BODY_WIDTH_FRAC / drawn.width,
                          (ch - topMargin - textZone) / drawn.height);
   let bw = Math.round(drawn.width * sBody);
@@ -391,7 +399,7 @@ async function render() {
   if (isFinite(params.iso)) parts2.push(`ISO ${Math.round(params.iso)}`);
   const lines = [line1, parts2.join(' · ')].filter(Boolean);
   ctx.textBaseline = 'alphabetic';
-  let y = ch - 24 - LINE2_SIZE - GAP_LINE * (lines.length - 1);  // bottom-pinned
+  let y = ch - 24 - LINE2_SIZE - GAP_LINE * (lines.length - 1) - presetSpace;  // bottom-pinned
   const maxTextW = cw - 48;
   for (const [text, size, font] of lines.map((t, i) =>
       [t, i === lines.length - 1 ? LINE2_SIZE : LINE1_SIZE,
@@ -406,6 +414,22 @@ async function render() {
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.fillText(text, (cw - tw) / 2, y + sizeFit * 0.8);
     y += GAP_LINE;
+  }
+  if (preset) {
+    const maxPresetW = cw - 120;
+    let text = `Picture Control · ${preset}`;
+    let sizeFit = PRESET_SIZE;
+    ctx.font = `${sizeFit}px ${FONT_SANS}`;
+    while (ctx.measureText(text).width > maxPresetW && sizeFit > 14) {
+      ctx.font = `${--sizeFit}px ${FONT_SANS}`;
+    }
+    if (ctx.measureText(text).width > maxPresetW) {
+      const chars = Array.from(text);
+      do { chars.pop(); text = chars.join('') + '…'; }
+      while (chars.length && ctx.measureText(text).width > maxPresetW);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.fillText(text, (cw - ctx.measureText(text).width) / 2, ch - 24 - PRESET_SIZE * 0.2);
   }
 
   state.card = card;
@@ -577,6 +601,9 @@ async function handleFile(file) {
     state.img = await decodeImage(file);
     const p = await readParams(file);
     state.params = p;
+    state.presetName = p.pictureControl;
+    els.presetName.value = state.presetName;
+    syncPresetStatus();
 
     const notices = [];
     if (!p.model) notices.push('未解析到机型信息，卡片将显示当前选中的机身');
@@ -671,6 +698,26 @@ els.bgSeg.addEventListener('click', e => {
     renderFromState().catch(showError).finally(() => setLoading(false));
   }
 });
+
+// ---------- optional shooting preset ----------
+function syncPresetStatus() {
+  els.presetShow.checked = state.showPreset;
+  const name = PictureControl.normalizeName(state.presetName);
+  els.presetStatus.textContent = !name ? '未读取到拍摄预设，可手动补填；留空不显示。' :
+    name === state.params?.pictureControl ? '来自照片的 Nikon MakerNotes（拍摄时设置）。' :
+    '使用手动填写的名称，不代表已确认云创来源。';
+}
+function updatePreset() {
+  state.presetName = PictureControl.normalizeName(els.presetName.value);
+  state.showPreset = els.presetShow.checked;
+  syncPresetStatus();
+  renderFromState().catch(showError);
+}
+els.presetName.addEventListener('input', e => {
+  if (!e.isComposing) updatePreset();
+});
+els.presetName.addEventListener('compositionend', updatePreset);
+els.presetShow.addEventListener('change', updatePreset);
 
 // ---------- screen photo zoom ----------
 els.zoom.addEventListener('input', () => {
