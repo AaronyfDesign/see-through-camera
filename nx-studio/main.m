@@ -1170,7 +1170,8 @@ static BOOL gQueueRunning = NO;
     NSTextField *name = [self label:j.sourcePath.lastPathComponent font:mono11 color:COL_INK];
     name.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSString *exifText = j.exifSummary.length ? j.exifSummary : @"读取 EXIF…";
+    NSString *exifText = j.exifSummary.length ? j.exifSummary
+                         : ((j.state == STCJobDone || j.state == STCJobFailed) ? @"未读取到 EXIF 机型/拍摄参数" : @"读取 EXIF…");
     NSTextField *exifLbl = [self label:exifText font:mono10 color:COL_DIM];
     exifLbl.translatesAutoresizingMaskIntoConstraints = NO;
 
