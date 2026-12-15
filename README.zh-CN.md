@@ -18,8 +18,9 @@
 
 ```
 body_profiles/<body>/   body.png（官方产品图）+ profile.json（LCD 四点坐标、别名）
-cli/watermark.py        Python CLI（Pillow）—— 从 JPEG 渲染回屏卡
-web/                    GitHub Pages 前端（Canvas 移植，开发中）
+cli/                    Python CLI（Pillow）+ 原生 C 渲染引擎（cardgen）
+nx-studio/              macOS 原生应用与尼康工坊（NX Studio）「打开方式」导出集成
+web/                    GitHub Pages 前端（Canvas）
 docs/                   示例与标定记录
 ```
 
@@ -31,6 +32,16 @@ python3 cli/watermark.py path/to/DSC_xxxx.JPG [--body z63]
 ```
 
 机身根据照片 EXIF 机型字段自动匹配，`--body` 可强制指定；输出保存在 `output/` 目录。可选 `--bg soft|radial|solid` 选择背景处理方式（柔和虚化——默认、径向模糊——机身后面保持清晰边缘渐强虚化、纯色填充——照片平均色平铺）。
+
+## macOS 应用与尼康工坊（NX Studio）导出
+
+构建通用架构 macOS 应用（`See Through Camera.app`）并自动注册到尼康工坊的「文件 → 打开方式 / 其他应用」菜单：
+
+```bash
+./nx-studio/build_app.sh --install
+```
+
+自动读取 JPEG、8/16 位 TIFF、HEIF 与尼康 NEF 的 EXIF 信息并导出机型回屏水印卡。详见 [nx-studio/README.md](nx-studio/README.md)。
 
 ## 进度
 

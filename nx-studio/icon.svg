@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- macOS squircle background -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222831"/>
+      <stop offset="100%" stop-color="#11151a"/>
+    </linearGradient>
+    <!-- subtle inner sheen on camera body -->
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f0ec"/>
+      <stop offset="100%" stop-color="#d7d4cd"/>
+    </linearGradient>
+    <!-- see-through window scene: calm atmospheric horizon -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#2b4257"/>
+      <stop offset="55%" stop-color="#5a768a"/>
+      <stop offset="100%" stop-color="#d8b998"/>
+    </linearGradient>
+    <linearGradient id="ridgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#18222c" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0f141a"/>
+    </linearGradient>
+    <filter id="bodyShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+    <clipPath id="screenClip">
+      <rect x="272" y="396" width="448" height="296" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- macOS icon tile (100px inset squircle) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bgGrad)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="3"/>
+
+  <!-- Minimalist camera back silhouette -->
+  <g filter="url(#bodyShadow)">
+    <!-- Shutter button accent -->
+    <rect x="652" y="290" width="66" height="20" rx="8" fill="#c7c3ba"/>
+    <!-- Viewfinder / top deck prism -->
+    <path d="M 380 326
+             L 408 278
+             Q 418 264 436 264
+             L 588 264
+             Q 606 264 616 278
+             L 644 326 Z"
+          fill="url(#bodyGrad)"/>
+    <!-- Main camera body -->
+    <rect x="218" y="324" width="588" height="416" rx="44" fill="url(#bodyGrad)"/>
+  </g>
+
+  <!-- Inner dark bezel around the see-through LCD -->
+  <rect x="258" y="382" width="476" height="324" rx="30" fill="#14181d"/>
+
+  <!-- See-through LCD window revealing the world behind -->
+  <g clip-path="url(#screenClip)">
+    <rect x="272" y="396" width="448" height="296" fill="url(#skyGrad)"/>
+    <!-- Soft sun/light orb -->
+    <circle cx="596" cy="486" r="46" fill="#f7dec0" fill-opacity="0.82"/>
+    <!-- Minimalist layered horizon -->
+    <path d="M 272 608 Q 378 548 486 588 T 720 570 L 720 692 L 272 692 Z"
+          fill="#263645" fill-opacity="0.65"/>
+    <path d="M 272 634 Q 402 586 534 622 T 720 606 L 720 692 L 272 692 Z"
+          fill="url(#ridgeGrad)"/>
+  </g>
+
+  <!-- Crisp screen glass edge -->
+  <rect x="272" y="396" width="448" height="296" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- Minimal viewfinder window & right-side grip control dots -->
+  <rect x="478" y="286" width="68" height="34" rx="9" fill="#181d24"/>
+  <circle cx="764" cy="434" r="14" fill="#1c2128" fill-opacity="0.45"/>
+  <circle cx="764" cy="486" r="20" fill="#1c2128" fill-opacity="0.65"/>
+</svg>

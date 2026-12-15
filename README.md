@@ -18,8 +18,9 @@ Put your photo back where it was taken — composited into the rear LCD of a Nik
 
 ```
 body_profiles/<body>/   body.png (official product render) + profile.json (LCD quad, aliases)
-cli/watermark.py        Python CLI (Pillow) — render a card from a JPEG
-web/                    GitHub Pages front-end (Canvas port, in progress)
+cli/                    Python CLI (Pillow) + native C renderer (cardgen)
+nx-studio/              macOS desktop app & Nikon NX Studio "Open With" export integration
+web/                    GitHub Pages front-end (Canvas)
 docs/                   samples and calibration notes
 ```
 
@@ -31,6 +32,16 @@ python3 cli/watermark.py path/to/DSC_xxxx.JPG [--body z63]
 ```
 
 The body is matched automatically from the photo's EXIF model field; `--body` overrides it. Output lands in `output/` next to the photo's name. Optional `--bg soft|radial|solid` picks the background treatment (uniform blur — default, radial blur sharp behind the body, or a flat fill of the photo's average color).
+
+## macOS App & Nikon NX Studio
+
+Build the universal macOS app (`See Through Camera.app`) and register it into Nikon NX Studio's **File → Open With** / toolbar **Other Application** menu:
+
+```bash
+./nx-studio/build_app.sh --install
+```
+
+Supports JPEG, 8/16-bit TIFF, HEIF, and Nikon NEF directly with automatic EXIF reading. See [nx-studio/README.md](nx-studio/README.md) for details.
 
 ## Status
 
